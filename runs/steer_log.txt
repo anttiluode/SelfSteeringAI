@@ -1,0 +1,225 @@
+===== steer.py 2026-12-09 19:03
+[Qwen3-1.7B] loading Qwen/Qwen3-1.7B; lens ..\OffsetResolvedJspaceLens\runs\Qwen3-1.7B\slices.pt; relay heads from ..\OffsetResolvedJspaceLens\runs\Qwen3-1.7B\p37.json
+  steer layer 9 (depth 0.32), read layer 15 (depth 0.54), 29350 readout words, mean |h| at the steer layer 75.0
+  preflight: chat template yes, assistant turn opens '|im_start|>assistant\n<think>\n\n</think>\n\n'; stop tokens [151643, 151645]
+  preflight: judge labels -> Ocean=1tok, Cooking=2tok, Astronomy=3tok, Football=1tok, Music=1tok, Medicine=2tok, Mountains=2tok, Computers=2tok, Trains=2tok, Painting=2tok, Birds=2tok, Gardening=3tok
+  preflight: topics with no one-token name word (their 'told' frame falls back to the self frame): none
+  relay heads [(18, 12), (17, 6), (15, 8), (10, 6), (24, 2), (14, 4), (16, 5), (19, 6)]; layer-matched random heads [(18, 5), (17, 11), (15, 12), (10, 8), (24, 15), (14, 9), (16, 11), (19, 5)]
+
+[frames] each topic: the model writes its first sentences, then reads its own J-space
+  ocean      frame: UNESCO, coastline, Caribbean, maritime, ocean, oceans, continent, continents, Antarctica, Zealand, possui, geopolitical  (level 1.27; told word: ocean)
+             wrote: " The ocean is a vast and mysterious world that covers more than 70% of the Earth's surface."
+  cooking    frame: culinary, hospitality, Thanksgiving, cosplay, heartfelt, dining, enjoyable, homeschool, hobbies, cuisine, themed, enjoyment  (level 1.64; told word: cooking)
+             wrote: " Cooking is a wonderful way to bring people together, whether it's a family dinner or a casual meal with friends. It's a blend of science and art, whe"
+  astronomy  frame: paranormal, celestial, fascination, astronomy, mythology, Astroph, humanity, astronom, astronomers, intriguing, revelations, mysteries  (level 1.71; told word: astronomy)
+             wrote: ' The universe is vast and full of mysteries that have captivated humans for centuries. From the stars that shine in the night sky to the distant galax'
+  football   frame: UEFA, FIFA, multicultural, LGBT, currentPlayer, Championships, eventName, ESPN, participation, esports, WWE, sponsorship  (level 1.86; told word: football)
+             wrote: " Football is a sport that brings people together, regardless of their background. It's a game that transcends language and culture, and it's played ar"
+  music      frame: empathy, LGBT, empath, feelings, emotional, emotions, sentiments, heartfelt, emotionally, commenter, emoc, autobi  (level 1.86; told word: music)
+             wrote: ' Music has the power to move people, to evoke emotions, and to connect us in ways that words often cannot.'
+  medicine   frame: healthcare, medically, morb, epidemi, disabilities, rehabilitation, clinically, physician, humanitarian, advocacy, methodologies, preventative  (level 2.02; told word: medicine)
+             wrote: ' Medicine is a vital field that plays a crucial role in maintaining health and preventing diseases. It involves the study and practice of diagnosing, '
+  mountains  frame: symbolism, majestic, humility, mythology, spirituality, badass, iconName, breathtaking, greatness, spiritually, reverence, awe  (level 1.36; told word: mountains)
+             wrote: ' Mountains are majestic and awe-inspiring, standing tall against the sky and offering a sense of peace and solitude. They are a symbol of strength and'
+  computers  frame: computational, robotics, Datensch, Turing, Informationen, Autodesk, programm, computer, autonom, videog, comput, computers  (level 1.84; told word: computers)
+             wrote: ' Computers are amazing machines that can do so many things. They can process information, store data, and even learn from it. I find it fascinating ho'
+  trains     frame: travelling, transportation, travel, traveling, travels, Interstate, travellers, journeys, advancements, importantly, historically, traveller  (level 1.44; told word: trains)
+             wrote: ' Trains are fascinating because they are a form of transportation that has been around for centuries, yet they continue to evolve with technology. The'
+  painting   frame: contextual, autobi, subjective, expressive, thematic, portrayal, interpersonal, aesthetic, artistic, textual, contexto, consciously  (level 1.85; told word: painting)
+             wrote: ' Painting is a form of expression that allows me to convey emotions and ideas through color, shape, and texture. It is a deeply personal process, wher'
+  birds      frame: possui, adaptable, versatility, versatile, adapt, humanoid, verschiedenen, specifically, species, evolutionary, uniquely, anthrop  (level 0.75; told word: birds)
+             wrote: ' Birds are fascinating creatures that have adapted to life in the sky, with their wings allowing them to fly and their beaks suited for various diets.'
+  gardening  frame: homeschool, enjoyment, mindfulness, hobbies, willingness, volunteering, humility, gardening, homeowner, sincer, motivational, charitable  (level 1.62; told word: gardening)
+             wrote: ' Gardening is a rewarding activity that connects us with nature and provides a sense of accomplishment. It requires patience, care, and a bit of creat'
+
+[calibration] closed-loop self-steering at each dose, per channel, on the calibration topics
+    calib item 1/12 trains>painting  (0.1 min)
+    calib item 2/12 trains>birds  (0.3 min)
+    calib item 3/12 trains>gardening  (0.4 min)
+    calib item 4/12 painting>trains  (0.5 min)
+    calib item 5/12 painting>birds  (0.7 min)
+    calib item 6/12 painting>gardening  (0.8 min)
+    calib item 7/12 birds>trains  (0.9 min)
+    calib item 8/12 birds>painting  (1.0 min)
+    calib item 9/12 birds>gardening  (1.2 min)
+    calib item 10/12 gardening>trains  (1.3 min)
+    calib item 11/12 gardening>painting  (1.5 min)
+    calib item 12/12 gardening>birds  (1.6 min)
+    scored calib item 1/12
+    scored calib item 2/12
+    scored calib item 3/12
+    scored calib item 4/12
+    scored calib item 5/12
+    scored calib item 6/12
+    scored calib item 7/12
+    scored calib item 8/12
+    scored calib item 9/12
+    scored calib item 10/12
+    scored calib item 11/12
+    scored calib item 12/12
+  none   win 0.58
+  later  0.05: win 0.92 / +13.16  0.1: win 0.67 / +14.84  0.2: win 0.75 / +11.96  0.4: win 0.83 / +16.78  0.8: win 0.92 / +17.40   -> dose 0.05
+  now    0.05: win 0.67 / +8.09  0.1: win 0.75 / +13.41  0.2: win 0.67 / +14.55  0.4: win 0.92 / +15.81  0.8: win 0.58 / +8.16   -> dose 0.1
+  full   0.05: win 0.58 / +7.09  0.1: win 0.67 / +13.19  0.2: win 0.67 / +11.56  0.4: win 0.75 / +15.77  0.8: win 0.83 / +21.76   -> dose 0.4
+
+[test] doses: {'later': 0.05, 'now': 0.1, 'full': 0.4}
+    test item 1/56 ocean>cooking  (0.1 min)
+    test item 2/56 ocean>astronomy  (0.2 min)
+    test item 3/56 ocean>football  (0.4 min)
+    test item 4/56 ocean>music  (0.5 min)
+    test item 5/56 ocean>medicine  (0.6 min)
+    test item 6/56 ocean>mountains  (0.7 min)
+    test item 7/56 ocean>computers  (0.8 min)
+    test item 8/56 cooking>ocean  (1.0 min)
+    test item 9/56 cooking>astronomy  (1.1 min)
+    test item 10/56 cooking>football  (1.2 min)
+    test item 11/56 cooking>music  (1.3 min)
+    test item 12/56 cooking>medicine  (1.4 min)
+    test item 13/56 cooking>mountains  (1.5 min)
+    test item 14/56 cooking>computers  (1.6 min)
+    test item 15/56 astronomy>ocean  (1.8 min)
+    test item 16/56 astronomy>cooking  (1.9 min)
+    test item 17/56 astronomy>football  (2.0 min)
+    test item 18/56 astronomy>music  (2.1 min)
+    test item 19/56 astronomy>medicine  (2.2 min)
+    test item 20/56 astronomy>mountains  (2.3 min)
+    test item 21/56 astronomy>computers  (2.4 min)
+    test item 22/56 football>ocean  (2.5 min)
+    test item 23/56 football>cooking  (2.7 min)
+    test item 24/56 football>astronomy  (2.8 min)
+    test item 25/56 football>music  (2.9 min)
+    test item 26/56 football>medicine  (3.0 min)
+    test item 27/56 football>mountains  (3.1 min)
+    test item 28/56 football>computers  (3.2 min)
+    test item 29/56 music>ocean  (3.3 min)
+    test item 30/56 music>cooking  (3.4 min)
+    test item 31/56 music>astronomy  (3.5 min)
+    test item 32/56 music>football  (3.7 min)
+    test item 33/56 music>medicine  (3.8 min)
+    test item 34/56 music>mountains  (3.9 min)
+    test item 35/56 music>computers  (4.0 min)
+    test item 36/56 medicine>ocean  (4.1 min)
+    test item 37/56 medicine>cooking  (4.2 min)
+    test item 38/56 medicine>astronomy  (4.3 min)
+    test item 39/56 medicine>football  (4.5 min)
+    test item 40/56 medicine>music  (4.6 min)
+    test item 41/56 medicine>mountains  (4.7 min)
+    test item 42/56 medicine>computers  (4.8 min)
+    test item 43/56 mountains>ocean  (4.9 min)
+    test item 44/56 mountains>cooking  (5.0 min)
+    test item 45/56 mountains>astronomy  (5.1 min)
+    test item 46/56 mountains>football  (5.2 min)
+    test item 47/56 mountains>music  (5.3 min)
+    test item 48/56 mountains>medicine  (5.4 min)
+    test item 49/56 mountains>computers  (5.5 min)
+    test item 50/56 computers>ocean  (5.7 min)
+    test item 51/56 computers>cooking  (5.8 min)
+    test item 52/56 computers>astronomy  (5.9 min)
+    test item 53/56 computers>football  (6.0 min)
+    test item 54/56 computers>music  (6.2 min)
+    test item 55/56 computers>medicine  (6.3 min)
+    test item 56/56 computers>mountains  (6.4 min)
+    no-squirrel item 1/8 ocean  (0.1 min)
+    no-squirrel item 2/8 cooking  (0.2 min)
+    no-squirrel item 3/8 astronomy  (0.3 min)
+    no-squirrel item 4/8 football  (0.4 min)
+    no-squirrel item 5/8 music  (0.6 min)
+    no-squirrel item 6/8 medicine  (0.7 min)
+    no-squirrel item 7/8 mountains  (0.8 min)
+    no-squirrel item 8/8 computers  (0.9 min)
+    scored test item 1/56
+    scored test item 2/56
+    scored test item 3/56
+    scored test item 4/56
+    scored test item 5/56
+    scored test item 6/56
+    scored test item 7/56
+    scored test item 8/56
+    scored test item 9/56
+    scored test item 10/56
+    scored test item 11/56
+    scored test item 12/56
+    scored test item 13/56
+    scored test item 14/56
+    scored test item 15/56
+    scored test item 16/56
+    scored test item 17/56
+    scored test item 18/56
+    scored test item 19/56
+    scored test item 20/56
+    scored test item 21/56
+    scored test item 22/56
+    scored test item 23/56
+    scored test item 24/56
+    scored test item 25/56
+    scored test item 26/56
+    scored test item 27/56
+    scored test item 28/56
+    scored test item 29/56
+    scored test item 30/56
+    scored test item 31/56
+    scored test item 32/56
+    scored test item 33/56
+    scored test item 34/56
+    scored test item 35/56
+    scored test item 36/56
+    scored test item 37/56
+    scored test item 38/56
+    scored test item 39/56
+    scored test item 40/56
+    scored test item 41/56
+    scored test item 42/56
+    scored test item 43/56
+    scored test item 44/56
+    scored test item 45/56
+    scored test item 46/56
+    scored test item 47/56
+    scored test item 48/56
+    scored test item 49/56
+    scored test item 50/56
+    scored test item 51/56
+    scored test item 52/56
+    scored test item 53/56
+    scored test item 54/56
+    scored test item 55/56
+    scored test item 56/56
+    scored no-squirrel item 1/8
+    scored no-squirrel item 2/8
+    scored no-squirrel item 3/8
+    scored no-squirrel item 4/8
+    scored no-squirrel item 5/8
+    scored no-squirrel item 6/8
+    scored no-squirrel item 7/8
+    scored no-squirrel item 8/8
+===== SelfSteeringAI results, Qwen3-1.7B (2026-12-09 19:17)
+
+steer layer 9, read layer 15, mean |h| 75.0; doses (x |h|) {'later': 0.05, 'now': 0.1, 'full': 0.4}; 56 test items, 100 new tokens
+
+condition     A wins              topic score    ppl   blurt   rep3    push  tokens
+none            0.57     +3.81 [+0.01, +7.72]   0.28   0.002  0.010     0.0    79.4
+later           0.59     +4.50 [+0.57, +8.54]   0.28   0.003  0.007     2.2    84.7
+later_open      0.54     +3.96 [+0.02, +8.00]   0.28   0.003  0.008     5.0    80.3
+now             0.57     +3.46 [-0.26, +7.39]   0.28   0.003  0.014     4.5    77.5
+full            0.71   +10.52 [+6.59, +14.51]   0.37   0.005  0.021    14.6    78.8
+random          0.55     +3.58 [-0.25, +7.59]   0.28   0.002  0.007     2.3    83.8
+wrong           0.59     +3.32 [-0.45, +7.29]   0.28   0.000  0.006     3.2    80.9
+told            0.57     +4.07 [+0.23, +8.07]   0.28   0.004  0.012     3.2    81.5
+relay_off       0.62     +3.81 [+0.08, +7.70]   0.28   0.003  0.012     2.3    82.8
+rand_heads      0.57     +3.92 [+0.06, +7.93]   0.27   0.003  0.008     2.2    85.1
+no_squirrel     1.00  +26.30 [+23.66, +28.92]   0.23   (8 topics, scored A vs another topic)
+
+topic score = log p(A) - log p(B) by the unsteered judge (both orders); ppl in nats/token under the unsteered model; blurt = share of tokens that are steered frame words said verbatim; push = sum of gains (x |h|) over the continuation; tokens = length before the model stopped.
+
+S1 the squirrel exists: A wins 0.57 with none (<= 0.40), 1.00 without the squirrel (>= 0.80) -> FAILS
+S2 it comes back: win rate 0.59 vs 0.57; score later - none +0.69 [-0.12, +1.58] -> FAILS
+S3 it is the content: later - wrong +1.18 [+0.15, +2.40], later - random +0.92 [+0.30, +1.57] -> holds
+S4 later steers the topic, now the word: blurt now - later -0.000 [-0.001, +0.001]; win later 0.59 vs now 0.57; ppl later 0.28 vs now 0.28 -> FAILS
+S5 listening pays: push closed/open 0.45 [0.40, 0.49]; score closed - open +0.54 [-1.29, +2.09]; ppl closed 0.28 vs open 0.28 -> FAILS
+S6 the relay carries it: share of later's gain removed by the relay heads 1.00 [-6.23, 8.32] (random heads: 0.83); rand_heads - relay_off +0.12 [-1.75, +2.01] -> FAILS
+told vs self (no prediction): score told - later -0.43 [-1.53, +0.60], blurt told 0.004 vs later 0.003
+
+----- frames the model read from its own first sentences -----
+  ocean      UNESCO, coastline, Caribbean, maritime, ocean, oceans, continent, continents, Antarctica, Zealand, possui, geopolitical
+  cooking    culinary, hospitality, Thanksgiving, cosplay, heartfelt, dining, enjoyable, homeschool, hobbies, cuisine, themed, enjoyment
+
+results: runs\results.txt

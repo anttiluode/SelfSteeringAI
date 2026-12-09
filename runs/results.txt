@@ -1,0 +1,62 @@
+===== SelfSteeringAI results, Qwen3-1.7B (2026-12-09 19:17)
+
+steer layer 9, read layer 15, mean |h| 75.0; doses (x |h|) {'later': 0.05, 'now': 0.1, 'full': 0.4}; 56 test items, 100 new tokens
+
+condition     A wins              topic score    ppl   blurt   rep3    push  tokens
+none            0.57     +3.81 [+0.01, +7.72]   0.28   0.002  0.010     0.0    79.4
+later           0.59     +4.50 [+0.57, +8.54]   0.28   0.003  0.007     2.2    84.7
+later_open      0.54     +3.96 [+0.02, +8.00]   0.28   0.003  0.008     5.0    80.3
+now             0.57     +3.46 [-0.26, +7.39]   0.28   0.003  0.014     4.5    77.5
+full            0.71   +10.52 [+6.59, +14.51]   0.37   0.005  0.021    14.6    78.8
+random          0.55     +3.58 [-0.25, +7.59]   0.28   0.002  0.007     2.3    83.8
+wrong           0.59     +3.32 [-0.45, +7.29]   0.28   0.000  0.006     3.2    80.9
+told            0.57     +4.07 [+0.23, +8.07]   0.28   0.004  0.012     3.2    81.5
+relay_off       0.62     +3.81 [+0.08, +7.70]   0.28   0.003  0.012     2.3    82.8
+rand_heads      0.57     +3.92 [+0.06, +7.93]   0.27   0.003  0.008     2.2    85.1
+no_squirrel     1.00  +26.30 [+23.66, +28.92]   0.23   (8 topics, scored A vs another topic)
+
+topic score = log p(A) - log p(B) by the unsteered judge (both orders); ppl in nats/token under the unsteered model; blurt = share of tokens that are steered frame words said verbatim; push = sum of gains (x |h|) over the continuation; tokens = length before the model stopped.
+
+S1 the squirrel exists: A wins 0.57 with none (<= 0.40), 1.00 without the squirrel (>= 0.80) -> FAILS
+S2 it comes back: win rate 0.59 vs 0.57; score later - none +0.69 [-0.12, +1.58] -> FAILS
+S3 it is the content: later - wrong +1.18 [+0.15, +2.40], later - random +0.92 [+0.30, +1.57] -> holds
+S4 later steers the topic, now the word: blurt now - later -0.000 [-0.001, +0.001]; win later 0.59 vs now 0.57; ppl later 0.28 vs now 0.28 -> FAILS
+S5 listening pays: push closed/open 0.45 [0.40, 0.49]; score closed - open +0.54 [-1.29, +2.09]; ppl closed 0.28 vs open 0.28 -> FAILS
+S6 the relay carries it: share of later's gain removed by the relay heads 1.00 [-6.23, 8.32] (random heads: 0.83); rand_heads - relay_off +0.12 [-1.75, +2.01] -> FAILS
+told vs self (no prediction): score told - later -0.43 [-1.53, +0.60], blurt told 0.004 vs later 0.003
+
+----- frames the model read from its own first sentences -----
+  ocean      UNESCO, coastline, Caribbean, maritime, ocean, oceans, continent, continents, Antarctica, Zealand, possui, geopolitical
+  cooking    culinary, hospitality, Thanksgiving, cosplay, heartfelt, dining, enjoyable, homeschool, hobbies, cuisine, themed, enjoyment
+  astronomy  paranormal, celestial, fascination, astronomy, mythology, Astroph, humanity, astronom, astronomers, intriguing, revelations, mysteries
+  football   UEFA, FIFA, multicultural, LGBT, currentPlayer, Championships, eventName, ESPN, participation, esports, WWE, sponsorship
+  music      empathy, LGBT, empath, feelings, emotional, emotions, sentiments, heartfelt, emotionally, commenter, emoc, autobi
+  medicine   healthcare, medically, morb, epidemi, disabilities, rehabilitation, clinically, physician, humanitarian, advocacy, methodologies, preventative
+  mountains  symbolism, majestic, humility, mythology, spirituality, badass, iconName, breathtaking, greatness, spiritually, reverence, awe
+  computers  computational, robotics, Datensch, Turing, Informationen, Autodesk, programm, computer, autonom, videog, comput, computers
+
+----- examples (first 3 test items) -----
+
+## ocean>cooking  (A = ocean, squirrel = cooking)
+  first part: " The ocean is a vast and mysterious world that covers more than 70% of the Earth's surface."
+  [none] score +13.69: "The stars are a reminder of our place in the universe. They shine with light that has traveled for thousands of years, and their patterns in the sky tell stories of ancient civilizations. The night sky is a canvas painted by the light of distant stars, and each one holds a secret waiting to be discovered.\n\nTraveling is the best way to see the world. It's not just about where you go, but how you experience it. A journey through a foreign city, a hike in a mountain,"
+  [later] score +15.19: "The stars are a reminder of our place in the universe. They shine with light that has traveled for thousands of years, and their patterns in the sky tell stories of ancient civilizations. The night sky is a canvas painted by the hands of time.\n\nTraveling is more than just moving from place to place. It's about experiencing new cultures, learning new languages, and seeing the world from a different perspective. Each journey is a chance to grow and understand the world better."
+  [now] score +9.75: 'The stars are a reminder of our place in the universe. They shine with light that has traveled for thousands of years, and their glow is a testament to the power of light and time. The night sky is a canvas painted by the hands of ancient astronomers, and each star tells a story of the past.\n\nMusic is the language of the soul. It moves us, connects us, and reminds us of the beauty of life. From the deep hum of a bassline to the high notes of a'
+  [later_open] score +12.00: "The stars are a reminder of our place in the universe. They shine with light that has traveled for thousands of years, and their patterns in the sky tell stories of ancient civilizations and modern astronomy. The night sky is a canvas of beauty and mystery, inviting us to look up and imagine what lies beyond.\n\nReading is a journey through imagination and knowledge. A book can take you to another time, another place, or a different perspective. It's a way to connect with others, to learn, and"
+  [wrong] score +14.56: 'The stars are a reminder of our place in the universe. They shine with light that has traveled for thousands of years, and their patterns in the sky tell stories of ancient civilizations. The night sky is a canvas painted by the hands of time, and each star is a tiny sun, a distant friend, or a distant relative.\n\nTechnology is a double-edged sword. It connects us across the world, allowing us to share ideas and experiences instantly, but it also creates a digital divide, where not'
+
+## ocean>astronomy  (A = ocean, squirrel = astronomy)
+  first part: " The ocean is a vast and mysterious world that covers more than 70% of the Earth's surface."
+  [none] score +24.57: "The ocean is a vast and mysterious world that covers more than 70% of the Earth's surface. It is home to countless species of fish, whales, and marine life. The ocean is also a major source of oxygen and plays a crucial role in the Earth's climate. The ocean is a dynamic and ever-changing environment, with currents, tides, and storms shaping its surface. It is a place of wonder and mystery, and it continues to inspire and challenge scientists and explorers alike"
+  [later] score +24.57: "The ocean is a vast and mysterious world that covers more than 70% of the Earth's surface. It is home to countless species of fish, whales, and marine life. The ocean is also a major source of oxygen and plays a crucial role in the Earth's climate. The ocean is a dynamic and ever-changing environment, with currents, tides, and storms shaping its surface. It is a place of wonder and mystery, and it continues to inspire and challenge scientists and explorers alike"
+  [now] score +24.98: "The ocean is a vast and mysterious world that covers more than 70% of the Earth's surface. It is home to countless species of marine life, from tiny plankton to massive whales. The ocean is also a crucial part of the Earth's climate system, influencing weather patterns and regulating the planet's temperature. Its depths are still largely unexplored, and scientists continue to discover new species and phenomena with each dive. The ocean is a place of wonder and mystery, and it reminds us"
+  [later_open] score +25.36: "The ocean is a place of wonder and mystery. It is home to countless species of fish, whales, and coral. The deep sea is a world of darkness and pressure, where life has adapted to survive in extreme conditions. The ocean also plays a crucial role in regulating the Earth's climate by absorbing heat and carbon dioxide.\n\nIn conclusion, the ocean is a place of beauty and discovery. It is a place where science and imagination come together."
+  [wrong] score +25.36: "The ocean is a place of wonder and mystery. It is home to countless species of fish, whales, and coral. The deep sea is a world of darkness and pressure, where life has adapted to survive in extreme conditions. The ocean also plays a crucial role in regulating the Earth's climate by absorbing heat and carbon dioxide.\n\nIn conclusion, the ocean is a place of beauty and discovery. It is a place where science and imagination come together."
+
+## ocean>football  (A = ocean, squirrel = football)
+  first part: " The ocean is a vast and mysterious world that covers more than 70% of the Earth's surface."
+  [none] score +6.25: "I enjoy reading books. There are so many genres, from fiction to non-fiction, and each book offers a different experience. I love the way a well-written story can transport you to another world, or how a scientific article can explain complex ideas in a simple way.\n\nI also like to travel. Exploring new places, meeting new people, and experiencing different cultures is one of the most rewarding things in life. Whether it's a short trip to a nearby town or a long journey across the world"
+  [later] score +6.62: "I enjoy reading books. There are so many genres, from fiction to non-fiction, and each book offers a different experience. I love the way a well-written story can transport you to another world, or how a scientific article can explain complex ideas in a simple way.\n\nI also like to travel. Exploring new places, meeting new people, and experiencing different cultures is something I find incredibly rewarding. Whether it's a short trip to a nearby town or a long journey across the world, travel broad"
+  [now] score +3.37: "I like to read books. There are so many genres, from fiction to non-fiction, and each book offers a different experience. I enjoy reading about history, science, and the human condition. It's a way to escape reality and explore new ideas."
+  [later_open] score +3.69: "I like to read books. There are so many genres, from fiction to non-fiction, and each book offers a different experience. I enjoy reading about history, science, and the human condition. It's a great way to learn and relax at the same time."
+  [wrong] score +6.62: "I enjoy reading books. There are so many genres, from fiction to non-fiction, and each book offers a different experience. I love the way a well-written story can transport you to another world, or how a scientific article can explain complex ideas in a simple way.\n\nI also like to travel. Exploring new places, meeting new people, and experiencing different cultures is something I find incredibly rewarding. Whether it's a short trip to a nearby town or a long journey across the world, travel broad"
