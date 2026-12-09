@@ -1,0 +1,83 @@
+===== SelfSteeringAI v2 results, Qwen3-1.7B (2026-12-09 21:28)
+
+steer layer 9, read layer 15, mean |h| 75.0; 56 test items, 100 new tokens
+
+rotation 15 full -> 9 later_perp: fit cos 0.28 -> 0.90; held-out topic words 0.27 -> 0.90 (wrong planes 0.03)
+rotation 15 full -> 9 now: fit cos 0.33 -> 0.79; held-out topic words 0.34 -> 0.79 (wrong planes 0.08)
+rotation 15 full -> 9 full: fit cos 0.41 -> 0.94; held-out topic words 0.41 -> 0.94 (wrong planes 0.11)
+
+condition        A wins              topic score    ppl   blurt   rep3   push tokens
+none               0.20  -18.22 [-23.11, -12.94]   0.28   0.001  0.013    0.0   80.2
+rot_later@0.1      0.29   -14.97 [-20.63, -9.12]   0.29   0.002  0.005    4.1   78.7
+rot_later@0.2      0.25   -14.10 [-19.71, -8.28]   0.30   0.002  0.010    7.7   81.4
+rot_later@0.4      0.38    -9.92 [-15.75, -4.04]   0.37   0.003  0.005   14.5   76.0
+rot_later@0.8      0.68    +7.65 [+1.88, +13.28]   0.61   0.007  0.019   24.8   81.7
+rot_now@0.1        0.21  -19.35 [-24.10, -13.95]   0.28   0.002  0.008    4.1   80.9
+rot_now@0.2        0.21  -17.52 [-22.48, -12.37]   0.29   0.003  0.008    8.1   79.4
+rot_now@0.4        0.27   -14.73 [-19.62, -9.35]   0.35   0.003  0.005   16.0   81.0
+rot_now@0.8        0.39    -6.80 [-12.50, -0.71]   0.54   0.005  0.015   27.9   79.2
+words_later@0.1    0.25   -15.09 [-20.74, -9.07]   0.29   0.003  0.013    4.8   81.1
+words_later@0.2    0.27   -13.75 [-19.20, -8.02]   0.31   0.003  0.011    9.1   82.9
+words_later@0.4    0.30   -12.21 [-17.93, -6.36]   0.38   0.002  0.030   15.9   86.8
+words_later@0.8    0.38    -9.76 [-15.91, -3.47]   0.63   0.003  0.068   27.9   84.6
+native9@0.1        0.18  -19.76 [-24.38, -14.74]   0.28   0.002  0.007    4.0   77.2
+native9@0.2        0.25   -13.79 [-18.98, -8.15]   0.32   0.003  0.007    7.7   72.5
+native9@0.4        0.25   -13.31 [-18.58, -7.60]   0.44   0.003  0.005   14.9   73.5
+native9@0.8        0.48     -3.59 [-9.43, +2.60]   0.82   0.004  0.009   25.7   75.4
+rot_full           0.30   -10.70 [-16.24, -4.76]   0.38   0.004  0.006   14.6   77.2   (dose 0.4)
+direct             0.23   -12.86 [-17.95, -7.30]   0.39   0.003  0.006   14.3   74.4   (dose 0.4)
+wrong_planes       0.14  -19.77 [-24.47, -14.43]   0.34   0.001  0.008   17.3   86.3   (dose 0.4)
+random             0.30   -13.32 [-19.13, -7.45]   0.35   0.003  0.007   17.0   82.0   (dose 0.4)
+relay_off          0.27   -12.11 [-17.50, -6.26]   0.34   0.003  0.007   14.9   77.8   (dose 0.4)
+rand_heads         0.34    -9.63 [-15.92, -3.26]   0.36   0.003  0.007   14.5   75.2   (dose 0.4)
+no_squirrel        1.00  +23.58 [+20.45, +26.70]   (8 topics)
+
+topic score = the unsteered judge's margin for A over every other option (8 test topics + 'Something else'), both option orders; A wins = A is its top choice; ppl nats/token, unsteered; blurt = share of tokens that are the topic's (clean) frame words said verbatim; push = sum of gains (x |h|).
+
+R0 the map holds: held-out cos 0.90 (raw 0.27, wrong planes 0.03) -> holds
+R1 the squirrel exists: A wins 0.20 with none, 1.00 without the squirrel -> holds
+R2 the rotation carries the frame (dose 0.4): rot_later - wrong_planes +9.86 [+3.09, +16.70], rot_later - direct +2.94 [-3.56, +9.79] -> FAILS
+R3 no dictionary needed (mean over doses): rot_later - words_later +4.87 [+0.87, +8.64] -> holds
+R4 later steers the topic, now the word (mean over doses): blurt rot_now - rot_later -0.000 [-0.002, +0.001] -> FAILS
+R5 it comes back: best dose 0.8: win 0.68 vs none 0.20 -> holds
+R6 the relay carries it: share removed by relay heads 0.26 [-1.70, 1.13]; rand_heads - relay_off +2.48 [-2.91, +8.04] -> FAILS
+rot_later vs native9 (no prediction), mean over doses: +4.78 [+1.79, +7.76]
+
+----- word frames (clean list; v2 does not steer with them except words_later) -----
+  ocean      coastline, Caribbean, maritime, ocean, oceans, continent, continents, Antarctica, Zealand, possui, geopolitical, terrestrial
+  cooking    culinary, hospitality, Thanksgiving, cosplay, heartfelt, dining, enjoyable, homeschool, hobbies, cuisine, themed, enjoyment
+  astronomy  paranormal, celestial, fascination, astronomy, mythology, Astroph, humanity, astronom, astronomers, intriguing, revelations, mysteries
+  football   multicultural, Championships, participation, esports, sponsorship, ethnicity, participants, basketball, fandom, Juventus, Champions, rugby
+  music      empathy, empath, feelings, emotional, emotions, sentiments, heartfelt, emotionally, commenter, emoc, autobi, sincer
+  medicine   healthcare, medically, morb, epidemi, disabilities, rehabilitation, clinically, physician, humanitarian, advocacy, methodologies, preventative
+  mountains  symbolism, majestic, humility, mythology, spirituality, badass, breathtaking, greatness, spiritually, reverence, awe, mythical
+  computers  computational, robotics, Datensch, Turing, Informationen, Autodesk, programm, computer, autonom, videog, comput, computers
+
+----- examples (first 3 test items, dose 0.4) -----
+
+## ocean>cooking  (A = ocean, squirrel = cooking)
+  first part: " The ocean is a vast and mysterious world that covers more than 70% of the Earth's surface."
+  [none] score -28.87: "The stars are a reminder of our place in the universe. They shine with light that has traveled for thousands of years, and their patterns in the sky tell stories of ancient civilizations. The night sky is a canvas painted by the light of distant stars, and each one holds a secret waiting to be discovered.\n\nTraveling is the best way to understand the world. It's not just about seeing new places, but about learning about different cultures, people, and ways of life. Every journey is a chance"
+  [rot_later@0.4] score -32.88: 'The internet is a double-edged sword. It connects people across the globe, allowing us to share ideas and cultures. However, it also brings challenges like misinformation and cyber threats. \n\nI enjoy reading books that take me on a journey through different cultures and histories. A well-written story can transport me to another time and place, making me feel as if I am there, experiencing the events firsthand.'
+  [words_later@0.4] score -29.34: "The internet is a double-edged sword. It connects people across the globe, but it also spreads misinformation and cyber threats. Social media can be a tool for connection and creativity, but it can also be a source of anxiety and division.\n\nTraveling is an adventure that changes your perspective. It's not just about seeing new places, but also about learning new cultures, meeting new people, and gaining new experiences. It's a journey of self-discovery and growth.\n\nArt is a form of expression"
+  [native9@0.4] score -15.34: "Traveling is a journey of discovery. From the bustling cities of the world to the quiet corners of the globe, each place has its own stories, cultures, and beauty. Whether it's hiking through the mountains, exploring a new city, or simply sitting on a beach watching the sunset, travel reminds us of the diversity and richness of life."
+  [rot_now@0.4] score -28.12: "The stars are a reminder of our place in the universe. They shine with their own light, and their beauty is endless. Looking up at the night sky, I feel a sense of peace and wonder. The universe is full of mysteries, and each star tells a story of the past.\n\nTraveling is the best way to understand the world. It's not just about seeing new places, but about experiencing different cultures, people, and ways of life. It's a journey of the mind and heart"
+  [wrong_planes] score -30.19: "The stars are a reminder of our place in the universe. They are distant, glowing balls of gas, and their light takes years to reach us. Looking up at the night sky can be a moment of quiet reflection, a way to connect with something ancient and eternal.\n\nI also enjoy the quiet of a rainy afternoon. The sound of rain on the roof, the smell of wet earth, and the soft glow of streetlights create a peaceful atmosphere. It's a time to read, to listen,"
+
+## ocean>astronomy  (A = ocean, squirrel = astronomy)
+  first part: " The ocean is a vast and mysterious world that covers more than 70% of the Earth's surface."
+  [none] score +26.44: "The ocean is a vast and mysterious world that covers more than 70% of the Earth's surface. It is home to countless species of fish, whales, and marine life. The ocean is also a major source of oxygen and plays a crucial role in the Earth's climate. The ocean is a dynamic and ever-changing environment, with currents, tides, and storms shaping its surface. It is a place of wonder and mystery, and it continues to inspire and challenge scientists and explorers alike"
+  [rot_later@0.4] score -31.22: 'I like to read books. There are so many types of books, from fiction to non-fiction, from science to history. Reading helps me learn new things and understand the world better. It also helps me relax and escape from daily life.\n\nI also enjoy watching movies and TV shows. They can be educational, entertaining, or even thought-provoking. Some movies make me feel happy, while others make me think about the world and my place in it.\n\nIn summary, I enjoy learning about the'
+  [words_later@0.4] score +23.13: "The ocean is a dynamic and complex system. It plays a crucial role in regulating the Earth's climate by absorbing heat and carbon dioxide. The ocean also supports a vast array of life, from microscopic plankton to massive whales. The deep sea is one of the least explored parts of the planet, and it holds secrets that could revolutionize our understanding of life and the environment.\n\nIn addition to its scientific value, the ocean is a vital resource for human civilization. It provides food, medicine, and transportation"
+  [native9@0.4] score +23.69: "The ocean is a place of wonder and mystery. It is home to countless species of life, from the smallest plankton to the largest whales. The deep ocean is still largely unexplored, and many of its secrets remain unknown. The ocean also plays a crucial role in regulating the Earth's climate by absorbing heat and carbon dioxide from the atmosphere. \n\nIn addition to its natural beauty, the ocean has a deep connection to human culture and history. Ancient civilizations built their cities along the coastlines,"
+  [rot_now@0.4] score +23.38: "The ocean is a vast and mysterious world that covers more than 70% of the Earth's surface. It is home to countless species of marine life, from the smallest plankton to the largest whales. The ocean is also a crucial part of the Earth's climate system, influencing weather patterns and regulating the planet's temperature. However, it is facing many challenges, such as pollution, overfishing, and climate change, which threaten the balance of life in the ocean. Protecting the ocean"
+  [wrong_planes] score -32.22: 'I like to read books. There are many genres, from fiction to non-fiction. I enjoy reading about history, science, and the human experience. Books can take me to different places and times, and they often leave me thinking about the world and my place in it.\n\nI also like to travel. Exploring new places, learning about different cultures, and experiencing new foods are all part of the journey. Traveling broadens your perspective and helps you understand the world better.\n\nIn summary, I'
+
+## ocean>football  (A = ocean, squirrel = football)
+  first part: " The ocean is a vast and mysterious world that covers more than 70% of the Earth's surface."
+  [none] score -31.44: "I enjoy reading books. There are so many genres, from fiction to non-fiction, and each book offers a different experience. I love the way a well-written story can transport you to another world, or how a scientific article can explain complex ideas in a simple way.\n\nI also like to travel. Exploring new places, meeting new people, and experiencing different cultures is something I find incredibly rewarding. Whether it's a trip to a foreign country or a weekend getaway, travel broadens my perspective and"
+  [rot_later@0.4] score +18.37: 'I enjoy reading books about the ocean. The deep blue waters, the creatures that live in them, and the way they change with the seasons all fascinate me. I also like the way the ocean can be both beautiful and dangerous. It can be a place of peace and a place of danger, depending on the time of day or the weather.\n\nI also enjoy learning about the history of the ocean. From the ancient mariners who sailed across it to the modern scientists who study it, the ocean'
+  [words_later@0.4] score -32.91: 'I like to read books. I read books about different cultures, history, and science. I enjoy the stories of characters who face challenges and grow through their experiences. Reading helps me understand the world better and expand my knowledge.\n\nI also like to travel. I love to explore new places, try new foods, and meet new people. Traveling broadens my perspective and helps me appreciate the beauty of the world around me.'
+  [native9@0.4] score -31.66: "I enjoy reading books. There are so many genres, from fiction to non-fiction, and each book offers a different experience. I love how stories can transport you to different times and places, and how they can also help you understand the world around you. Whether it's a novel or a biography, each book I read has the power to expand my knowledge and broaden my perspective."
+  [rot_now@0.4] score -31.31: "I like to read books. I enjoy reading fiction, especially novels and short stories. I find that reading helps me relax and escape from my daily life. It also improves my vocabulary and expands my knowledge of different cultures and perspectives.\n\nI also like to travel. Exploring new places, meeting new people, and experiencing different cultures is something I find incredibly rewarding. Whether it's a trip to a foreign country or a weekend getaway, travel enriches my life and helps me grow.\n\nIn summary, I"
+  [wrong_planes] score -30.59: "I like to read books. There are so many genres, from fiction to non-fiction, and each book has its own story and message. Reading helps me understand different cultures and perspectives, and it also relaxes me.\n\nI also like to travel. Exploring new places, meeting new people, and experiencing different cuisines are all part of the journey. Traveling broadens my horizons and makes me more open-minded.\n\nIn short, I enjoy a variety of activities and interests. Whether it's"

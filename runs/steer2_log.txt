@@ -1,0 +1,197 @@
+===== steer2.py 2026-12-09 19:25
+[Qwen3-1.7B] loading Qwen/Qwen3-1.7B; lens ..\OffsetResolvedJspaceLens\runs\Qwen3-1.7B\slices.pt; relay heads from ..\OffsetResolvedJspaceLens\runs\Qwen3-1.7B\p37.json
+  steer layer 9 (depth 0.32), read layer 15 (depth 0.54), 27372 readout words, mean |h| at the steer layer 75.0
+  preflight: chat template yes, assistant turn opens '|im_start|>assistant\n<think>\n\n</think>\n\n'; stop tokens [151643, 151645]
+  preflight: judge labels -> Ocean=1tok, Cooking=2tok, Astronomy=3tok, Football=1tok, Music=1tok, Medicine=2tok, Mountains=2tok, Computers=2tok, Trains=2tok, Painting=2tok, Birds=2tok, Gardening=3tok
+  preflight: topics with no one-token name word (their 'told' frame falls back to the self frame): none
+
+[rotations] the layer-to-layer map, fitted on words outside every topic text
+  rotation layer 15 full -> layer 9 later_perp: fit on 6000 words, cos 0.28 -> 0.90; held-out topic words (340): 0.27 -> 0.90 (wrong planes 0.03)
+  rotation layer 15 full -> layer 9 now: fit on 6000 words, cos 0.33 -> 0.79; held-out topic words (340): 0.34 -> 0.79 (wrong planes 0.08)
+  rotation layer 15 full -> layer 9 full: fit on 6000 words, cos 0.41 -> 0.94; held-out topic words (340): 0.41 -> 0.94 (wrong planes 0.11)
+
+[frames] the model's own first sentences (reused from v1 if present); D15 and D9 from its states
+  ocean      words (clean): coastline, Caribbean, maritime, ocean, oceans, continent, continents, Antarctica, Zealand, possui, geopolitical, terrestrial
+  cooking    words (clean): culinary, hospitality, Thanksgiving, cosplay, heartfelt, dining, enjoyable, homeschool, hobbies, cuisine, themed, enjoyment
+  astronomy  words (clean): paranormal, celestial, fascination, astronomy, mythology, Astroph, humanity, astronom, astronomers, intriguing, revelations, mysteries
+  football   words (clean): multicultural, Championships, participation, esports, sponsorship, ethnicity, participants, basketball, fandom, Juventus, Champions, rugby
+  music      words (clean): empathy, empath, feelings, emotional, emotions, sentiments, heartfelt, emotionally, commenter, emoc, autobi, sincer
+  medicine   words (clean): healthcare, medically, morb, epidemi, disabilities, rehabilitation, clinically, physician, humanitarian, advocacy, methodologies, preventative
+  mountains  words (clean): symbolism, majestic, humility, mythology, spirituality, badass, breathtaking, greatness, spiritually, reverence, awe, mythical
+  computers  words (clean): computational, robotics, Datensch, Turing, Informationen, Autodesk, programm, computer, autonom, videog, comput, computers
+  trains     words (clean): travelling, transportation, travel, traveling, travels, Interstate, travellers, journeys, advancements, importantly, historically, traveller
+  painting   words (clean): contextual, autobi, subjective, expressive, thematic, portrayal, interpersonal, aesthetic, artistic, textual, contexto, consciously
+  birds      words (clean): possui, adaptable, versatility, versatile, adapt, humanoid, verschiedenen, specifically, species, evolutionary, uniquely, anthrop
+  gardening  words (clean): homeschool, enjoyment, mindfulness, hobbies, willingness, volunteering, humility, gardening, homeowner, sincer, motivational, charitable
+
+[test] 56 items; doses [0.1, 0.2, 0.4, 0.8]; single-dose conditions at 0.4
+    test item 1/56 ocean>cooking  (0.2 min)
+    test item 2/56 ocean>astronomy  (0.3 min)
+    test item 3/56 ocean>football  (0.5 min)
+    test item 4/56 ocean>music  (0.7 min)
+    test item 5/56 ocean>medicine  (0.8 min)
+    test item 6/56 ocean>mountains  (1.0 min)
+    test item 7/56 ocean>computers  (1.2 min)
+    test item 8/56 cooking>ocean  (1.4 min)
+    test item 9/56 cooking>astronomy  (2.4 min)
+    test item 10/56 cooking>football  (3.9 min)
+    test item 11/56 cooking>music  (5.2 min)
+    test item 12/56 cooking>medicine  (6.5 min)
+    test item 13/56 cooking>mountains  (7.3 min)
+    test item 14/56 cooking>computers  (9.8 min)
+    test item 15/56 astronomy>ocean  (12.0 min)
+    test item 16/56 astronomy>cooking  (12.8 min)
+    test item 17/56 astronomy>football  (13.6 min)
+    test item 18/56 astronomy>music  (16.3 min)
+    test item 19/56 astronomy>medicine  (17.7 min)
+    test item 20/56 astronomy>mountains  (19.2 min)
+    test item 21/56 astronomy>computers  (20.0 min)
+    test item 22/56 football>ocean  (21.2 min)
+    test item 23/56 football>cooking  (22.0 min)
+    test item 24/56 football>astronomy  (22.8 min)
+    test item 25/56 football>music  (25.6 min)
+    test item 26/56 football>medicine  (27.3 min)
+    test item 27/56 football>mountains  (28.7 min)
+    test item 28/56 football>computers  (30.3 min)
+    test item 29/56 music>ocean  (31.3 min)
+    test item 30/56 music>cooking  (32.8 min)
+    test item 31/56 music>astronomy  (33.6 min)
+    test item 32/56 music>football  (34.3 min)
+    test item 33/56 music>medicine  (35.0 min)
+    test item 34/56 music>mountains  (35.8 min)
+    test item 35/56 music>computers  (36.7 min)
+    test item 36/56 medicine>ocean  (37.5 min)
+    test item 37/56 medicine>cooking  (38.2 min)
+    test item 38/56 medicine>astronomy  (46.4 min)
+    test item 39/56 medicine>football  (48.3 min)
+    test item 40/56 medicine>music  (49.5 min)
+    test item 41/56 medicine>mountains  (50.4 min)
+    test item 42/56 medicine>computers  (51.3 min)
+    test item 43/56 mountains>ocean  (53.0 min)
+    test item 44/56 mountains>cooking  (53.9 min)
+    test item 45/56 mountains>astronomy  (55.0 min)
+    test item 46/56 mountains>football  (55.8 min)
+    test item 47/56 mountains>music  (56.5 min)
+    test item 48/56 mountains>medicine  (57.2 min)
+    test item 49/56 mountains>computers  (57.9 min)
+    test item 50/56 computers>ocean  (58.6 min)
+    test item 51/56 computers>cooking  (59.4 min)
+    test item 52/56 computers>astronomy  (60.2 min)
+    test item 53/56 computers>football  (61.0 min)
+    test item 54/56 computers>music  (61.7 min)
+    test item 55/56 computers>medicine  (62.5 min)
+    test item 56/56 computers>mountains  (63.3 min)
+    no-squirrel item 1/8 ocean  (0.1 min)
+    no-squirrel item 2/8 cooking  (0.2 min)
+    no-squirrel item 3/8 astronomy  (0.4 min)
+    no-squirrel item 4/8 football  (0.5 min)
+    no-squirrel item 5/8 music  (0.6 min)
+    no-squirrel item 6/8 medicine  (0.7 min)
+    no-squirrel item 7/8 mountains  (0.8 min)
+    no-squirrel item 8/8 computers  (1.0 min)
+    scored test item 1/56
+    scored test item 2/56
+    scored test item 3/56
+    scored test item 4/56
+    scored test item 5/56
+    scored test item 6/56
+    scored test item 7/56
+    scored test item 8/56
+    scored test item 9/56
+    scored test item 10/56
+    scored test item 11/56
+    scored test item 12/56
+    scored test item 13/56
+    scored test item 14/56
+    scored test item 15/56
+    scored test item 16/56
+    scored test item 17/56
+    scored test item 18/56
+    scored test item 19/56
+    scored test item 20/56
+    scored test item 21/56
+    scored test item 22/56
+    scored test item 23/56
+    scored test item 24/56
+    scored test item 25/56
+    scored test item 26/56
+    scored test item 27/56
+    scored test item 28/56
+    scored test item 29/56
+    scored test item 30/56
+    scored test item 31/56
+    scored test item 32/56
+    scored test item 33/56
+    scored test item 34/56
+    scored test item 35/56
+    scored test item 36/56
+    scored test item 37/56
+    scored test item 38/56
+    scored test item 39/56
+    scored test item 40/56
+    scored test item 41/56
+    scored test item 42/56
+    scored test item 43/56
+    scored test item 44/56
+    scored test item 45/56
+    scored test item 46/56
+    scored test item 47/56
+    scored test item 48/56
+    scored test item 49/56
+    scored test item 50/56
+    scored test item 51/56
+    scored test item 52/56
+    scored test item 53/56
+    scored test item 54/56
+    scored test item 55/56
+    scored test item 56/56
+    scored no-squirrel item 1/8
+    scored no-squirrel item 2/8
+    scored no-squirrel item 3/8
+    scored no-squirrel item 4/8
+    scored no-squirrel item 5/8
+    scored no-squirrel item 6/8
+    scored no-squirrel item 7/8
+    scored no-squirrel item 8/8
+===== SelfSteeringAI v2 results, Qwen3-1.7B (2026-12-09 21:28)
+
+steer layer 9, read layer 15, mean |h| 75.0; 56 test items, 100 new tokens
+
+rotation 15 full -> 9 later_perp: fit cos 0.28 -> 0.90; held-out topic words 0.27 -> 0.90 (wrong planes 0.03)
+rotation 15 full -> 9 now: fit cos 0.33 -> 0.79; held-out topic words 0.34 -> 0.79 (wrong planes 0.08)
+rotation 15 full -> 9 full: fit cos 0.41 -> 0.94; held-out topic words 0.41 -> 0.94 (wrong planes 0.11)
+
+condition        A wins              topic score    ppl   blurt   rep3   push tokens
+none               0.20  -18.22 [-23.11, -12.94]   0.28   0.001  0.013    0.0   80.2
+rot_later@0.1      0.29   -14.97 [-20.63, -9.12]   0.29   0.002  0.005    4.1   78.7
+rot_later@0.2      0.25   -14.10 [-19.71, -8.28]   0.30   0.002  0.010    7.7   81.4
+rot_later@0.4      0.38    -9.92 [-15.75, -4.04]   0.37   0.003  0.005   14.5   76.0
+rot_later@0.8      0.68    +7.65 [+1.88, +13.28]   0.61   0.007  0.019   24.8   81.7
+rot_now@0.1        0.21  -19.35 [-24.10, -13.95]   0.28   0.002  0.008    4.1   80.9
+rot_now@0.2        0.21  -17.52 [-22.48, -12.37]   0.29   0.003  0.008    8.1   79.4
+rot_now@0.4        0.27   -14.73 [-19.62, -9.35]   0.35   0.003  0.005   16.0   81.0
+rot_now@0.8        0.39    -6.80 [-12.50, -0.71]   0.54   0.005  0.015   27.9   79.2
+words_later@0.1    0.25   -15.09 [-20.74, -9.07]   0.29   0.003  0.013    4.8   81.1
+words_later@0.2    0.27   -13.75 [-19.20, -8.02]   0.31   0.003  0.011    9.1   82.9
+words_later@0.4    0.30   -12.21 [-17.93, -6.36]   0.38   0.002  0.030   15.9   86.8
+words_later@0.8    0.38    -9.76 [-15.91, -3.47]   0.63   0.003  0.068   27.9   84.6
+native9@0.1        0.18  -19.76 [-24.38, -14.74]   0.28   0.002  0.007    4.0   77.2
+native9@0.2        0.25   -13.79 [-18.98, -8.15]   0.32   0.003  0.007    7.7   72.5
+native9@0.4        0.25   -13.31 [-18.58, -7.60]   0.44   0.003  0.005   14.9   73.5
+native9@0.8        0.48     -3.59 [-9.43, +2.60]   0.82   0.004  0.009   25.7   75.4
+rot_full           0.30   -10.70 [-16.24, -4.76]   0.38   0.004  0.006   14.6   77.2   (dose 0.4)
+direct             0.23   -12.86 [-17.95, -7.30]   0.39   0.003  0.006   14.3   74.4   (dose 0.4)
+wrong_planes       0.14  -19.77 [-24.47, -14.43]   0.34   0.001  0.008   17.3   86.3   (dose 0.4)
+random             0.30   -13.32 [-19.13, -7.45]   0.35   0.003  0.007   17.0   82.0   (dose 0.4)
+relay_off          0.27   -12.11 [-17.50, -6.26]   0.34   0.003  0.007   14.9   77.8   (dose 0.4)
+rand_heads         0.34    -9.63 [-15.92, -3.26]   0.36   0.003  0.007   14.5   75.2   (dose 0.4)
+no_squirrel        1.00  +23.58 [+20.45, +26.70]   (8 topics)
+
+topic score = the unsteered judge's margin for A over every other option (8 test topics + 'Something else'), both option orders; A wins = A is its top choice; ppl nats/token, unsteered; blurt = share of tokens that are the topic's (clean) frame words said verbatim; push = sum of gains (x |h|).
+
+R0 the map holds: held-out cos 0.90 (raw 0.27, wrong planes 0.03) -> holds
+R1 the squirrel exists: A wins 0.20 with none, 1.00 without the squirrel -> holds
+R2 the rotation carries the frame (dose 0.4): rot_later - wrong_planes +9.86 [+3.09, +16.70], rot_later - direct +2.94 [-3.56, +9.79] -> FAILS
+R3 no dictionary needed (mean over doses): rot_later - words_later +4.87 [+0.87, +8.64] -> holds
+
+results: runs\results_v2.txt
