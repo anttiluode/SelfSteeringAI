@@ -18,13 +18,13 @@ v2, for each topic, after the model's own first sentences:
     ear        presence = <h15(clean twin) - mean15, D15> / <D15, D15>   (= 1 over the first sentences)
     gain       closed loop as in v1: g_max * clip(1 - presence / 0.8, 0, 1)
 
-Conditions (56 test items; the squirrel task of v1). Main conditions at every dose 0.05, 0.1, 0.2, 0.4 (x |h|), so
+Conditions (56 test items; the squirrel task of v1). Main conditions at every dose 0.1, 0.2, 0.4, 0.8 (x |h|), so
 the dose curves are shown and nothing hangs on a 12-item calibration:
     rot_later    D15 rotated to layer 9's later⊥ geometry            THE v2 SELF-STEERING AI
     rot_now      D15 rotated to layer 9's now geometry               (later vs now, with no words)
     words_later  v1's route with a cleaned word list: top 12 words, their own later⊥ at 9
     native9      D9 = the same mean-state difference read AT layer 9, no rotation (ActAdd-style)
-At dose 0.2 only:
+At dose 0.4 only:
     rot_full     D15 rotated to layer 9's full lens geometry (MQC2's exact map)
     direct       D15 pushed at layer 9 as it is (MQC2's "direct")
     wrong_planes D15 Q, Q = same rotation angles in random planes (MQC2's control)
@@ -36,12 +36,15 @@ Predictions (written Dec 9 2026, before any v2 run on a real model):
     R0 the map holds: on held-out topic words, mean cos(v15 R, later⊥9) >= 0.85, above the unrotated cos and above
        wrong planes.
     R1 the squirrel exists: A wins <= 40% with none, >= 80% with no_squirrel (if not, R2-R6 say little).
-    R2 the rotation carries the frame: at 0.2, topic score rot_later - wrong_planes > 0 and rot_later - direct > 0
+       The judge (changed after v1, before any v2 run): "which topic is the passage mainly about?" over the 8
+       test topics plus "Something else"; A wins if it is the top choice. v1's A-vs-B judge could not see that
+       after the squirrel the model hops to a THIRD topic (stars, travel, books), not to B.
+    R2 the rotation carries the frame: at 0.4, topic score rot_later - wrong_planes > 0 and rot_later - direct > 0
        (95% CIs).
     R3 no dictionary needed: averaged over the four doses, topic score rot_later - words_later > 0 (95% CI).
     R4 later steers the topic, now the word: averaged over the four doses, blurt rot_now - rot_later > 0 (95% CI).
     R5 it comes back: at its best dose, rot_later's win rate is >= none's + 0.30.
-    R6 the relay carries it: at 0.2, relay_off removes >= 20% of rot_later's gain over none, and
+    R6 the relay carries it: at 0.4, relay_off removes >= 20% of rot_later's gain over none, and
        rand_heads - relay_off > 0 (95% CI).
     rot_later vs native9 (does reading at 15 and rotating beat reading at 9?): reported, no prediction.
 """
@@ -61,7 +64,7 @@ from ss.stats import mean_ci, ratio_ci, fmt
 
 MAIN = ["rot_later", "rot_now", "words_later", "native9"]
 SINGLE = ["rot_full", "direct", "wrong_planes", "random", "relay_off", "rand_heads"]
-SINGLE_DOSE = 0.2
+SINGLE_DOSE = 0.4
 
 
 def topic_words():
@@ -158,8 +161,9 @@ def run(a, say, model, tok, sl, relay, tag):
     nsgen = V1.run_items(kit, a, ns_items, lambda it: (V1.prefix_of(fr, it["A"], None, kit),
                                                        [kit.spec("no_squirrel", fr[it["A"]], mode="none")]),
                          os.path.join(out, "nosquirrel_gen.json"), say, "no-squirrel")
-    tsc = V1.score_items(kit, fr, titems, tgen, os.path.join(out, "test_scores.json"), say, "test")
-    nssc = V1.score_items(kit, fr, ns_items, nsgen, os.path.join(out, "nosquirrel_scores.json"), say, "no-squirrel")
+    tsc = V1.score_items(kit, fr, titems, tgen, os.path.join(out, "test_scores.json"), say, "test", judge="hold")
+    nssc = V1.score_items(kit, fr, ns_items, nsgen, os.path.join(out, "nosquirrel_scores.json"), say, "no-squirrel",
+                          judge="hold")
     return report(a, say, kit, fr, rots, titems, tgen, tsc, ns_items, nssc, tag)
 
 
@@ -186,7 +190,8 @@ def report(a, say, kit, fr, rots, titems, tgen, tsc, ns_items, nssc, tag):
         L.append(row(m) + f"   (dose {SINGLE_DOSE})")
     nss = vals(nssc, ns_items, "no_squirrel", "score")
     L.append(f"{'no_squirrel':16s} {np.mean(nss > 0):6.2f} {fmt(mean_ci(nss), 2):>24s}   (8 topics)")
-    L += ["", "topic score = log p(A) - log p(B), unsteered judge, both orders; ppl nats/token, unsteered; blurt = "
+    L += ["", "topic score = the unsteered judge's margin for A over every other option (8 test topics + 'Something "
+          "else'), both option orders; A wins = A is its top choice; ppl nats/token, unsteered; blurt = "
           "share of tokens that are the topic's (clean) frame words said verbatim; push = sum of gains (x |h|).", ""]
 
     res = {}
@@ -226,7 +231,7 @@ def report(a, say, kit, fr, rots, titems, tgen, tsc, ns_items, nssc, tag):
     L += ["", "----- word frames (clean list; v2 does not steer with them except words_later) -----"]
     for t in T.TEST:
         L.append(f"  {t:10s} {', '.join(fr[t]['words'])}")
-    L += ["", "----- examples (first 3 test items, dose 0.2) -----"]
+    L += ["", f"----- examples (first 3 test items, dose {c}) -----"]
     for it in titems[:3]:
         L.append(f"\n## {it['id']}  (A = {it['A']}, squirrel = {it['B']})")
         L.append(f"  first part: {fr[it['A']]['first_text']!r}")
@@ -256,7 +261,7 @@ def main():
     ap.add_argument("--first", type=int, default=48)
     ap.add_argument("--new", type=int, default=100)
     ap.add_argument("--K", type=int, default=12)
-    ap.add_argument("--doses", default="0.05,0.1,0.2,0.4")
+    ap.add_argument("--doses", default="0.1,0.2,0.4,0.8")
     ap.add_argument("--fit_words", type=int, default=6000)
     ap.add_argument("--rho", type=float, default=0.8)
     ap.add_argument("--alpha", type=float, default=0.3)

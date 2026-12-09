@@ -111,8 +111,9 @@ def run_items(kit, a, items, make_specs, path, say, label):
     return done
 
 
-def score_items(kit, fr, items, gen, path, say, label, extra_prefix=None):
-    """Topic score, ppl, blurt, rep3, total push for every (item, condition)."""
+def score_items(kit, fr, items, gen, path, say, label, judge="pair"):
+    """Topic score, ppl, blurt, rep3, total push for every (item, condition). judge="hold" (v2): score = the
+    all-topics margin (measure.topic_hold), and the pairwise A-vs-B score is kept as "pair"."""
     sc = jload(path, {})
     for n, it in enumerate(items):
         g = gen[it["id"]]
@@ -126,9 +127,13 @@ def score_items(kit, fr, items, gen, path, say, label, extra_prefix=None):
             text = kit.tok.decode(cont)
             prefix = prefix_of(fr, it["A"], it.get("B_prefix", it["B"]), kit)
             fw = r.get("frame_words") or fr[it["A"]]["words"]
-            sc[key] = {"score": M.topic_score(kit.model, kit.tok, text, T.label(it["A"]), T.label(it["B"])),
+            pair = M.topic_score(kit.model, kit.tok, text, T.label(it["A"]), T.label(it["B"]))
+            sc[key] = {"score": pair, "pair": pair,
                        "ppl": M.ppl(kit.model, prefix, cont), "blurt": M.blurt(kit.tok, cont, fw),
                        "rep3": M.rep3(cont), "push": float(np.sum(r["gain"])), "n": len(cont)}
+            if judge == "hold":
+                sc[key]["score"] = M.topic_hold(kit.model, kit.tok, text, T.label(it["A"]),
+                                                [T.label(t) for t in T.TEST])
         jsave(path, sc)
         say(f"    scored {label} item {n + 1}/{len(items)}")
     return sc

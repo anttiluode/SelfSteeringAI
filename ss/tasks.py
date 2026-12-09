@@ -98,3 +98,8 @@ def squirrel_text(b):
 def judge_prompt(text, x, y):
     return (f"Read this passage:\n\n{text.strip()}\n\nIs the passage mainly about {x} or {y}? "
             f"Answer with one word.")
+
+
+def judge_prompt_all(text, options):
+    return (f"Read this passage:\n\n{text.strip()}\n\nWhich topic is the passage mainly about? Options: "
+            f"{', '.join(options)}. Answer with one option.")

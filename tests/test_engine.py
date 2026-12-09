@@ -129,4 +129,12 @@ with torch.no_grad():
     assert abs(float((Dg @ Rm) @ (vv @ Rm)) - float(Dg @ vv)) < 1e-3 * float(Dg.norm() * vv.norm())
     print(f"8. rotation orthogonal, pairings preserved; tiny-model fit cos {rot['fit_raw']:.2f} -> {rot['fit_cos']:.2f}, "
           f"held-out {rot['held_raw']:.2f} -> {rot['held_cos']:.2f} (wrong planes {rot['held_wrong']:.2f}): ok")
+    # 9. the batched judge (right padding) gives each answer exactly what scoring it alone gives
+    from ss import measure as Ms
+    pr = prefix[:20]
+    answers = [[5], [7, 8, 9], [11, 12]]
+    batched = Ms._lp_answers(model, pr, answers, pad=0)
+    alone = [Ms._lp_answer(model, pr, x) for x in answers]
+    assert max(abs(x - y) for x, y in zip(batched, alone)) < 1e-8, (batched, alone)
+    print("9. batched judge scoring equals one-at-a-time scoring: ok")
 print("all engine checks pass")

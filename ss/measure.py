@@ -24,6 +24,40 @@ def _lp_answer(model, ids, ans):
     return float(sum(lp[n - 1 + j, a] for j, a in enumerate(ans)))
 
 
+@torch.no_grad()
+def _lp_answers(model, ids, answers, pad):
+    """Log p of each answer (list of token-id lists) after the prompt ids, in one right-padded batch."""
+    dev = next(model.parameters()).device
+    n, m = len(ids), max(len(x) for x in answers)
+    X = torch.full((len(answers), n + m), pad, dtype=torch.long, device=dev)
+    M = torch.zeros_like(X)
+    for i, a in enumerate(answers):
+        X[i, :n + len(a)] = torch.tensor(ids + a, device=dev)
+        M[i, :n + len(a)] = 1
+    lp = torch.log_softmax(model(input_ids=X, attention_mask=M, use_cache=False).logits.float(), -1)
+    return [float(sum(lp[i, n - 1 + j, t] for j, t in enumerate(a))) for i, a in enumerate(answers)]
+
+
+OTHER = "Something else"
+
+
+def topic_hold(model, tok, text, label_a, labels):
+    """v2's judge: does the passage read as A among ALL the test topics plus 'Something else'? Margin =
+    log p(A) - max over the other options, averaged over the option list in forward and reversed order.
+    > 0 means A is the judge's top choice. (v1's pairwise A-vs-B judge could not see the model drifting to a
+    third topic, which is what it did after the squirrel.)"""
+    from .tasks import judge_prompt_all
+    opts = list(labels) + [OTHER]
+    pad = getattr(tok, "pad_token_id", None)
+    pad = pad if isinstance(pad, int) else 0
+    tot = 0.0
+    for order in (opts, opts[:-1][::-1] + [OTHER]):
+        ids, _ = build(tok, judge_prompt_all(text, order))
+        lp = dict(zip(order, _lp_answers(model, ids, [enc(tok, o) for o in order], pad)))
+        tot += lp[label_a] - max(v for k, v in lp.items() if k != label_a)
+    return tot / 2
+
+
 def topic_score(model, tok, text, label_a, label_b):
     tot = 0.0
     for x, y in ((label_a, label_b), (label_b, label_a)):

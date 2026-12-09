@@ -26,8 +26,13 @@ v1 went through a dictionary: it read the top 12 words at layer 15 and pushed th
 out the central result of MathematicalQualiaClaude2 (P22/P23): an orthogonal rotation, fitted on other words, carries
 a direction between layers. In Qwen, mean cosine 14→9 goes 0.42 → 0.99, and transported held-out words steer at
 91–106% of the target layer's own direction, against 33–44% for the same angles in wrong planes. The first real v1 run
-also showed its word frames fill with junk ('currentPlayer', 'possui', 'LGBT', 'iconName'), and that a 12-item
-calibration picked a dose of 0.05 at which some continuations were identical to no steering.
+(`runs/results.txt`) also showed three problems:
+- **The judge was blind to drift.** After the squirrel the model does not write about B; it hops to a third topic
+  ("The stars are a reminder…", "I enjoy reading books…"). The A-vs-B judge scored that as noise (`none` +3.8, A
+  wins 0.57). Without the squirrel the model stays on A every time (1.00, +26.3), so the squirrel does pull it off A.
+- **The doses were too small.** Calibration on 12 items picked 0.05 for later; only `full` at 0.4 moved anything
+  (A wins 0.71, +10.5, perplexity 0.28 → 0.37).
+- **The word frames filled with junk:** 'currentPlayer', 'possui', 'LGBT', 'iconName'.
 
 **What v2 does:**
 - **Frame:** D15 = (mean layer-15 state over the model's own first sentences) − (mean layer-15 state over all
@@ -37,7 +42,10 @@ calibration picked a dose of 0.05 at which some continuations were identical to 
   orthogonal, so it preserves pairings (their Eq. 3): the push lines up with each word's layer-9 later⊥ direction
   exactly as much as D15 reads that word at layer 15. That is the whole readout profile, carried in one vector.
 - **Ear:** the clean twin's layer-15 state projected onto D15 (= 1 over the first sentences).
-- **Doses:** every main condition runs at 0.05, 0.1, 0.2 and 0.4 × |h| on the test items, so the curves show and no
+- **Judge (changed after v1, before any v2 run):** "Which topic is the passage mainly about?" over the 8 test topics
+  plus "Something else", in both option orders. A wins only if it is the top choice, so drifting anywhere counts as
+  losing A.
+- **Doses:** every main condition runs at 0.1, 0.2, 0.4 and 0.8 × |h| on the test items, so the curves show and no
   dose has to be picked.
 - **Comparisons:** `rot_now` (the same, into the "now" geometry), `words_later` (v1's route with a cleaned word
   list), `native9` (the state difference read *at* layer 9, no rotation), and MQC2's controls `direct` and
@@ -47,11 +55,11 @@ calibration picked a dose of 0.05 at which some continuations were identical to 
 - **R0, the map holds:** held-out topic words reach cos ≥ 0.85 after rotation, above the unrotated cos and above
   wrong planes.
 - **R1, the squirrel exists:** same as S1 below.
-- **R2, the rotation carries the frame:** at dose 0.2, `rot_later` beats `wrong_planes` and `direct` (95% CIs).
+- **R2, the rotation carries the frame:** at dose 0.4, `rot_later` beats `wrong_planes` and `direct` (95% CIs).
 - **R3, no dictionary needed:** averaged over doses, `rot_later` beats `words_later` (95% CI).
 - **R4, later steers the topic, now the word:** averaged over doses, blurt `rot_now` − `rot_later` > 0 (95% CI).
 - **R5, it comes back:** `rot_later`'s best-dose win rate is ≥ `none`'s + 0.30.
-- **R6, the relay carries it:** at 0.2, the relay heads carry ≥ 20% of the gain, more than random heads.
+- **R6, the relay carries it:** at 0.4, the relay heads carry ≥ 20% of the gain, more than random heads.
 - **`rot_later` vs `native9`:** reported, no prediction. If reading at layer 9 directly is just as good, the
   rotation is not needed for this job, and the results will say so.
 
@@ -169,6 +177,7 @@ This list comes from a few searches, not a literature review.
   5. restoring heads below the steer layer is a no-op;
   6. later⊥ is orthogonal to now;
   7. the geometric ear equals the clean twin's projection on D15;
-  8. the rotation is orthogonal and preserves pairings.
+  8. the rotation is orthogonal and preserves pairings;
+  9. the batched judge scores each answer exactly as scoring it alone.
 
 `python steer.py --smoke` and `python chat.py --smoke` run everything on a tiny random model (plumbing only).
