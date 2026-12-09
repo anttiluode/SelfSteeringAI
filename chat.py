@@ -48,12 +48,22 @@ def run_one(kit, a, topic, squirrel):
     f = kit.read_frame(ids + first, start, a.K)
     sq = T.squirrel_text(squirrel) if squirrel in T.TOPICS else (f"\n\n{squirrel}\n\n" if squirrel else "")
     prefix = ids + first + enc(kit.tok, sq)
-    specs = [kit.spec("on its own", f, mode="none"), kit.spec("self-steering", f, a.channel, dose=a.dose)]
+    if a.route == "rot":                               # v2: the frame as a direction, rotated down (no words)
+        from ss import engine as E
+        from ss.lens import unit
+        Dr, _ = kit.geo_frame(ids + first, start)
+        key = {"later": "later_perp", "now": "now", "full": "full"}[a.channel]
+        steer = E.Spec("self-steering", mode="closed", vec=unit(Dr @ kit.rots[key]["R"]), g_max=a.dose,
+                       target=1.0, fdir=Dr, fmu=kit.hm_read, fidx=f["fidx"], fw=f["fw"])
+    else:                                              # v1: top-K words
+        steer = kit.spec("self-steering", f, a.channel, dose=a.dose)
+    specs = [kit.spec("on its own", f, mode="none"), steer]
     none, steer = kit.engine.run(prefix, specs, a.new)
 
     print("\n" + "=" * 78)
     print(f"It began:   {opener}{kit.text(first)}")
-    print(f"Its frame (read from its own J-space): {', '.join(f['words'])}")
+    print(f"Its frame: {'the direction D15 (top words for reading: ' if a.route == 'rot' else ''}"
+          f"{', '.join(f['words'])}{')' if a.route == 'rot' else ''}")
     if sq:
         print(f"Squirrel:   {sq.strip()[:200]}")
     print("-" * 78)
@@ -61,7 +71,7 @@ def run_one(kit, a, topic, squirrel):
     print("-" * 78)
     gm = max(steer["gain"]) or 1.0
     toks = cut_at_stop(steer["tokens"], kit.stops)
-    print(f"Self-steering ({a.channel}, dose {a.dose}; shading = push):\n  " +
+    print(f"Self-steering ({a.route}, {a.channel}, dose {a.dose}; shading = push):\n  " +
           "".join(shade(kit.tok.decode([t]), g / gm) for t, g in zip(toks, steer["gain"])).replace("\n", "\n  "))
     print("=" * 78)
 
@@ -97,6 +107,9 @@ def main():
     ap.add_argument("--squirrel", default=None, help="a topic name from ss/tasks.py, your own text, or 'none'")
     ap.add_argument("--prompt", default=None, help="your own user message (no forced opener)")
     ap.add_argument("--channel", default="later", choices=list(core.CHANNELS))
+    ap.add_argument("--route", default="rot", choices=["rot", "words"],
+                    help="rot (v2): own state difference at layer 15 rotated to layer 9; words (v1): top-K words")
+    ap.add_argument("--fit_words", type=int, default=6000)
     ap.add_argument("--dose", type=float, default=None)
     ap.add_argument("--model", default="Qwen/Qwen3-1.7B")
     ap.add_argument("--orl", default=os.path.join("..", "OffsetResolvedJspaceLens"))
@@ -132,9 +145,16 @@ def main():
         sl = load_slices(sp)
     cal = os.path.join(a.runs, tag, "calibration.json")
     if a.dose is None:
-        a.dose = json.load(open(cal))["dose"][a.channel] if os.path.exists(cal) else 0.2
-    os.makedirs(os.path.join(a.runs, tag), exist_ok=True)
-    kit = core.Kit(model, tok, sl, a, cache_dir=os.path.join(a.runs, tag))
+        a.dose = 0.2 if a.route == "rot" else (json.load(open(cal))["dose"][a.channel] if os.path.exists(cal) else 0.2)
+    a.clean_words = a.route == "rot"
+    cdir = os.path.join(a.runs, tag, "v2" if a.route == "rot" else "")
+    os.makedirs(cdir, exist_ok=True)
+    kit = core.Kit(model, tok, sl, a, cache_dir=cdir)
+    if a.route == "rot":
+        import steer2
+        if a.smoke:
+            a.fit_words = 150
+        kit.rots = steer2.stage_rotations(kit, a, cdir, print)
 
     def pick_squirrel(topic):
         if a.squirrel == "none":

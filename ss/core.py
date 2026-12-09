@@ -24,18 +24,20 @@ class Kit:
         self.k_steer = LZ.nearest_depth(sl, a.steer_frac, nl)
         self.k_read = LZ.nearest_depth(sl, a.read_frac, nl)
         self.l_steer, self.l_read = self.lens.layers[self.k_steer], self.lens.layers[self.k_read]
-        ids, words = LZ.readout_words(tok, a.readout_words)
+        ids, words = LZ.readout_words(tok, a.readout_words, clean=getattr(a, "clean_words", False))
         self.reader = LZ.Reader(self.lens, self.k_read, ids, words)
         self.stops = stop_ids(tok)
         bp = os.path.join(cache_dir, "baseline.pt") if cache_dir else None
-        if bp and os.path.exists(bp):
-            b = torch.load(bp)
+        b = torch.load(bp) if bp and os.path.exists(bp) else None
+        if b is not None and "hm_read" in b and len(b["mu"]) == len(ids):
             self.reader.mu, self.reader.sd, self.hbar = b["mu"].to(self.reader.V.device), \
                 b["sd"].to(self.reader.V.device), b["hbar"]
+            self.hm_read, self.hm_steer = b["hm_read"].to(self.dev), b["hm_steer"].to(self.dev)
         else:
             self._baseline()
             if bp:
-                torch.save({"mu": self.reader.mu.cpu(), "sd": self.reader.sd.cpu(), "hbar": self.hbar}, bp)
+                torch.save({"mu": self.reader.mu.cpu(), "sd": self.reader.sd.cpu(), "hbar": self.hbar,
+                            "hm_read": self.hm_read.cpu(), "hm_steer": self.hm_steer.cpu()}, bp)
         self.engine = E.Engine(model, self.reader, self.l_steer, self.l_read, self.hbar, rho=a.rho, alpha=a.alpha)
         self.dirs_cache = {}
         say(f"  steer layer {self.l_steer} (depth {self.l_steer / nl:.2f}), read layer {self.l_read} "
@@ -43,13 +45,15 @@ class Kit:
 
     def _baseline(self):
         """mu, sd of the readout and mean |h| at the steer layer, over all twelve topic paragraphs (topic-balanced)."""
-        Hr, norms = [], []
+        Hr, Hs = [], []
         for t in T.TOPICS:
             ids, start = build(self.tok, T.USER, T.paragraph(t))
             Hr.append(E.states(self.model, ids, self.l_read)[start:])
-            norms.append(E.states(self.model, ids, self.l_steer)[start:].norm(dim=-1))
-        self.reader.fit_baseline(torch.cat(Hr))
-        self.hbar = float(torch.cat(norms).mean())
+            Hs.append(E.states(self.model, ids, self.l_steer)[start:])
+        Hr, Hs = torch.cat(Hr), torch.cat(Hs)
+        self.reader.fit_baseline(Hr)
+        self.hbar = float(Hs.norm(dim=-1).mean())
+        self.hm_read, self.hm_steer = Hr.mean(0).to(self.dev), Hs.mean(0).to(self.dev)
 
     # ------------------------------------------------------------------ frames
     def first_part(self, user, opener, n):
@@ -69,6 +73,13 @@ class Kit:
         H = E.states(self.model, ids, self.l_read)[start:]
         fidx, fw, fwords, target = self.reader.frame(H, K)
         return {"fidx": fidx, "fw": fw, "words": fwords, "target": target}
+
+    def geo_frame(self, ids, start):
+        """v2: the frame as a direction. D_read = mean state over ids[start:] minus the topic-balanced baseline mean,
+        at the read layer; D_steer the same at the steer layer (the no-rotation, ActAdd-style comparison)."""
+        Dr = E.states(self.model, ids, self.l_read)[start:].mean(0) - self.hm_read
+        Ds = E.states(self.model, ids, self.l_steer)[start:].mean(0) - self.hm_steer
+        return Dr, Ds
 
     def word_z(self, ids, start, word):
         """(reader index, mean z over ids[start:]) of a word, or None if it is not a readout word."""

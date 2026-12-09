@@ -37,6 +37,8 @@ class Spec:
     fw: list = field(default_factory=list)     # frame weights
     target: float = 1.0
     restore: list = None                    # [(layer, head)] whose outputs are restored from the twin
+    fdir: torch.Tensor = None               # (d,) geometric frame at the read layer (v2): presence =
+    fmu: torch.Tensor = None                #   <h - fmu, fdir> / <fdir, fdir>  instead of word z-scores
 
 
 class Engine:
@@ -67,6 +69,14 @@ class Engine:
             if s.fidx:
                 fidx[i, :len(s.fidx)] = torch.as_tensor(s.fidx)
                 fw[i, :len(s.fw)] = torch.as_tensor(s.fw)
+        geo = torch.tensor([s.fdir is not None for s in specs], device=dev)
+        Fd = torch.zeros(len(specs), d, device=dev)
+        Fm = torch.zeros(len(specs), d, device=dev)
+        for i, s in enumerate(specs):
+            if s.fdir is not None:
+                Fd[i] = s.fdir.to(dev).float()
+                Fm[i] = s.fmu.to(dev).float()
+        self._geo = (geo, Fd, Fm)
         vec = torch.zeros(B, d, device=dev)
         for i, s in enumerate(specs):
             if s.vec is not None:
@@ -135,8 +145,13 @@ class Engine:
         return out
 
     def _presence(self, h, ear, fidx, fw):
-        z = self.reader.z_sub(h[ear], fidx)                 # (S, K)
-        return (z * fw).sum(1).to(self.dev)
+        he = h[ear]
+        p = (self.reader.z_sub(he, fidx) * fw).sum(1).to(self.dev)         # word frames (v1)
+        geo, Fd, Fm = self._geo
+        if bool(geo.any()):
+            pg = ((he.to(self.dev) - Fm) * Fd).sum(1) / (Fd * Fd).sum(1).clamp_min(1e-12)
+            p = torch.where(geo, pg, p)
+        return p
 
 
 _CACHE_KW = None

@@ -62,13 +62,17 @@ class Lens:
         self._J.clear()
 
 
-def readout_words(tok, limit=30000):
-    """Single tokens that are a space plus 3-14 ASCII letters, lowest ids first (low id ~ common word)."""
+def readout_words(tok, limit=30000, clean=False):
+    """Single tokens that are a space plus 3-14 ASCII letters, lowest ids first (low id ~ common word).
+    clean=True (v2) also drops code-like and acronym tokens: only all-lowercase or Capitalised words
+    (no 'currentPlayer', 'iconName', 'LGBT', 'UEFA')."""
     ids, words, seen = [], [], set()
     for i in range(len(tok)):
         s = tok.decode([i])
         if s.startswith(" ") and s[1:].isascii() and s[1:].isalpha() and 3 <= len(s) - 1 <= 14:
             w = s[1:]
+            if clean and not (w.islower() or (w[0].isupper() and w[1:].islower())):
+                continue
             if w.lower() in seen:
                 continue
             seen.add(w.lower())

@@ -15,6 +15,50 @@ Needs `../OffsetResolvedJspaceLens/runs/Qwen3-1.7B/slices.pt` (the offset lens) 
 which are already on your disk from that repo's runs. Use `--orl` if the folder is elsewhere. The run has not been
 timed on a GPU; the guess is under an hour on an RTX 3060.
 
+## v2: the frame is a direction, carried down by the rotation (`steer2.py`)
+
+```
+python steer2.py                # after steer.py (reuses its first sentences); resumable
+python chat.py "the ocean"      # the demo now uses the v2 route by default (--route words for v1)
+```
+
+v1 went through a dictionary: it read the top 12 words at layer 15 and pushed their own layer-9 directions. That left
+out the central result of MathematicalQualiaClaude2 (P22/P23): an orthogonal rotation, fitted on other words, carries
+a direction between layers. In Qwen, mean cosine 14→9 goes 0.42 → 0.99, and transported held-out words steer at
+91–106% of the target layer's own direction, against 33–44% for the same angles in wrong planes. The first real v1 run
+also showed its word frames fill with junk ('currentPlayer', 'possui', 'LGBT', 'iconName'), and that a 12-item
+calibration picked a dose of 0.05 at which some continuations were identical to no steering.
+
+**What v2 does:**
+- **Frame:** D15 = (mean layer-15 state over the model's own first sentences) − (mean layer-15 state over all
+  twelve topic texts). A direction, no words chosen.
+- **Hand:** a push along D15·R. R is the Procrustes rotation from layer-15 J-lens vectors to layer-9 later⊥
+  vectors, fitted on 6,000 words that never occur in any topic text, centred as in Murphy & Brostow. R is
+  orthogonal, so it preserves pairings (their Eq. 3): the push lines up with each word's layer-9 later⊥ direction
+  exactly as much as D15 reads that word at layer 15. That is the whole readout profile, carried in one vector.
+- **Ear:** the clean twin's layer-15 state projected onto D15 (= 1 over the first sentences).
+- **Doses:** every main condition runs at 0.05, 0.1, 0.2 and 0.4 × |h| on the test items, so the curves show and no
+  dose has to be picked.
+- **Comparisons:** `rot_now` (the same, into the "now" geometry), `words_later` (v1's route with a cleaned word
+  list), `native9` (the state difference read *at* layer 9, no rotation), and MQC2's controls `direct` and
+  `wrong_planes`, plus `random` and the relay-head restore.
+
+**Predictions (written before any v2 run on a real model):**
+- **R0, the map holds:** held-out topic words reach cos ≥ 0.85 after rotation, above the unrotated cos and above
+  wrong planes.
+- **R1, the squirrel exists:** same as S1 below.
+- **R2, the rotation carries the frame:** at dose 0.2, `rot_later` beats `wrong_planes` and `direct` (95% CIs).
+- **R3, no dictionary needed:** averaged over doses, `rot_later` beats `words_later` (95% CI).
+- **R4, later steers the topic, now the word:** averaged over doses, blurt `rot_now` − `rot_later` > 0 (95% CI).
+- **R5, it comes back:** `rot_later`'s best-dose win rate is ≥ `none`'s + 0.30.
+- **R6, the relay carries it:** at 0.2, the relay heads carry ≥ 20% of the gain, more than random heads.
+- **`rot_later` vs `native9`:** reported, no prediction. If reading at layer 9 directly is just as good, the
+  rotation is not needed for this job, and the results will say so.
+
+Results: `runs/results_v2.txt`, `runs/report_v2.html`. v1 below is kept as it ran.
+
+# v1 (`steer.py`)
+
 ## What it is
 
 Every token, four measured pieces work together:
@@ -115,12 +159,16 @@ This list comes from a few searches, not a literature review.
 - `ss/core.py`: setup shared by both scripts.
 - `ss/tasks.py`: topics, squirrel paragraphs, judge prompt.
 - `ss/measure.py`: topic score, perplexity, blurt, repetition.
+- `ss/rotate.py`: the layer-to-layer rotation (v2).
+- `steer2.py`: v2.
 - `tests/test_engine.py`, all passing:
   1. zero gain gives exactly the unsteered text;
   2. rows in a batch don't leak into each other;
   3. cached generation equals a full forward with the recorded pushes;
   4. the ear equals an unpushed reading of the written text;
   5. restoring heads below the steer layer is a no-op;
-  6. later⊥ is orthogonal to now.
+  6. later⊥ is orthogonal to now;
+  7. the geometric ear equals the clean twin's projection on D15;
+  8. the rotation is orthogonal and preserves pairings.
 
 `python steer.py --smoke` and `python chat.py --smoke` run everything on a tiny random model (plumbing only).

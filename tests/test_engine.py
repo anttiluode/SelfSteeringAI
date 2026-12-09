@@ -105,4 +105,28 @@ with torch.no_grad():
                           atol=1e-4)
     assert torch.allclose(D["full"], D["now"] + D["later"])
     print("6. later_perp is orthogonal to now; full = now + later: ok")
+    # 7. the geometric ear (v2): presence = <h_clean - mu, D> / <D, D>, and a closed gain with it is reproducible
+    Dg = torch.randn(d, generator=g, dtype=torch.float64)
+    mu = torch.randn(d, generator=g, dtype=torch.float64)
+    sg = E.Spec("geo", mode="closed", vec=v, g_max=2.0, target=1.0, fdir=Dg, fmu=mu)
+    r = eng.run(prefix, [E.Spec("none"), sg, spec("closed", "closed", 2.0)], N)
+    full = prefix + r[1]["tokens"][:-1]
+    H = E.states(model, full, L_READ)[T - 2:T - 2 + N]
+    pg = ((H - mu) @ Dg) / (Dg @ Dg)
+    assert torch.allclose(pg, torch.tensor(r[1]["presence"], dtype=pg.dtype), atol=1e-8)
+    r2 = eng.run(prefix, [spec("closed", "closed", 2.0)], N)[0]
+    assert r2["tokens"] == r[2]["tokens"]                 # a word-frame row next to a geometric row is unaffected
+    print("7. geometric presence is the clean twin's projection on the frame direction; mixed batches ok: ok")
+
+    # 8. the rotation: orthogonal, and it preserves the pairing <D R, v R> = <D, v> (Murphy & Brostow Eq. 3)
+    from ss import rotate as RT
+    rot = RT.fit(lens, 6, 3, ids[:200], "later_perp", held_ids=ids[200:260])
+    Rm = rot["R"].double()
+    assert torch.allclose(Rm @ Rm.T, torch.eye(d, dtype=torch.float64), atol=1e-4)
+    Qm = rot["Q"].double()
+    assert torch.allclose(Qm @ Qm.T, torch.eye(d, dtype=torch.float64), atol=1e-4)
+    vv = torch.randn(d, dtype=torch.float64)
+    assert abs(float((Dg @ Rm) @ (vv @ Rm)) - float(Dg @ vv)) < 1e-3 * float(Dg.norm() * vv.norm())
+    print(f"8. rotation orthogonal, pairings preserved; tiny-model fit cos {rot['fit_raw']:.2f} -> {rot['fit_cos']:.2f}, "
+          f"held-out {rot['held_raw']:.2f} -> {rot['held_cos']:.2f} (wrong planes {rot['held_wrong']:.2f}): ok")
 print("all engine checks pass")

@@ -33,13 +33,13 @@ def _tokens(kit, r, gmax):
     return "".join(out)
 
 
-def write_html(path, kit, fr, items, gen, sc, conds, summary_lines):
-    show = [c for c in ["none", "later", "now", "later_open", "wrong", "told", "relay_off"] if c in conds]
+def write_html(path, kit, fr, items, gen, sc, conds, summary_lines, show=None):
+    show = show or [c for c in ["none", "later", "now", "later_open", "wrong", "told", "relay_off"] if c in conds]
     parts = [f"<!doctype html><html><head><meta charset=utf-8><meta name=viewport content='width=device-width,"
              f"initial-scale=1'><title>SelfSteeringAI results</title><style>{CSS}</style></head><body><main>",
              "<h1>SelfSteeringAI</h1><p class=mut>The model writes about A, a paragraph about B is dropped into its "
              "text, and it writes on. Shading = how hard the steerer pushed on that token.</p>",
-             f"<pre>{html.escape(chr(10).join(summary_lines[:40]))}</pre><h2>Every test item</h2>"]
+             f"<pre>{html.escape(chr(10).join(summary_lines[:60]))}</pre><h2>Every test item</h2>"]
     for it in items:
         g = gen[it["id"]]["rows"]
         parts.append(f"<details class=item><summary>{html.escape(it['id'])} &nbsp;<span class=mut>A = "
