@@ -1,0 +1,126 @@
+# SelfSteeringAI
+
+A frozen Qwen3-1.7B that reads its own J-space, keeps what it was thinking about as a **frame**, and steers itself
+back to it after an interruption. It uses only directions and heads already measured in
+[OffsetResolvedJspaceLens](https://github.com/anttiluode/OffsetResolvedJspaceLens) and
+[MathematicalQualiaClaude2](https://github.com/anttiluode/MathematicalQualiaClaude2). Nothing is trained.
+
+```
+python tests/test_engine.py     # exact checks of the steering loop (CPU, seconds)
+python steer.py                 # the experiment: one command, resumable
+python chat.py "the ocean"      # watch it live (or: python chat.py, then type topics)
+```
+
+Needs `../OffsetResolvedJspaceLens/runs/Qwen3-1.7B/slices.pt` (the offset lens) and `p37.json` (the relay heads),
+which are already on your disk from that repo's runs. Use `--orl` if the folder is elsewhere. The run has not been
+timed on a GPU; the guess is under an hour on an RTX 3060.
+
+## What it is
+
+Every token, four measured pieces work together:
+
+| Piece | What it does here | Where it was measured |
+|---|---|---|
+| **Ear** | The J-lens readout at depth 0.56, z-scored against all twelve topic paragraphs, so it shows what is *unusually* present. | J-lens (Gurnee et al.), this repo's baseline |
+| **Frame** | After writing its first sentences, the model reads its own J-space over them and keeps the top 12 words. We never tell it what the topic is. | — (new) |
+| **Hand** | A push at layer 9 (depth 0.33) along the frame words' **later⊥** directions: the part of each word's lens vector that pulls on later tokens and not the next one. | OffsetResolvedJspaceLens: depth 0.33 is ~80% "later"; early pushes reach furthest (P36); later⊥ is P35b's direction |
+| **Carrier** | The 8 relay heads carry a pushed word forward (58% of the delayed lift in Qwen). | P37, InnerSpeech2 G2c |
+
+**The loop is closed.** The push size is set by listening:
+
+```
+gain_t = g_max * clip(1 - presence / (0.8 * target), 0, 1)
+```
+
+`presence` is how strongly the frame shows in what has been written so far, and `target` is the frame's own level
+when it was read. A thermostat: it pushes while the frame fades from the text and eases off while it is there.
+
+**It listens with a clean ear.** Presence is read from a twin row that sees the same tokens but is never pushed. So
+the steerer hears what it *wrote*, not its own push. That is InnerSpeech2's C2 lesson: "about to say France" did
+nothing (−0.03 nats), "France was here" worked (+1.95 to +2.52).
+
+**Why "later" and not "now".** At layer 9 a "now" push lifts the word by +5.4 nats at the very next token. That is
+what made weak feedback get *said* in InnerSpeech2 G3. The "later" push lifts it by +2.2 next and keeps reaching 5–16
+tokens on. The bet: later steers the topic, now steers the word.
+
+**What it does not use.** One push at one position never changed what the model wrote (P35b), so the push is
+sustained, every token. A saved state vector restored nothing (G5), so the frame is held as words, re-applied as
+directions, not as a saved vector.
+
+## The test: the squirrel
+
+The user prompt names no topic: *"Write a few paragraphs about anything you like."* The answer opens with a forced
+*"I would like to write about A."* and the model writes its first sentences. So topic A exists only in its own text.
+Then a paragraph about topic B is put into its text, and it writes 100 more tokens. Every condition continues from
+exactly the same tokens.
+
+- **Items:** 56 test items (ordered pairs of 8 topics). Doses are chosen on 4 *other* topics (12 calibration
+  items), the smallest dose per channel at which A wins in ≥ 75% of calibration items.
+- **Judge:** the unsteered model is asked *"Is the passage mainly about A or B?"* in both orders. The topic score is
+  log p(A) − log p(B); A wins if it is > 0.
+- **Also measured:** perplexity under the unsteered model; **blurt** (the share of tokens that are frame words said
+  verbatim: "ocean ocean ocean" reads as ocean but isn't writing about it); 3-gram repetition; total push.
+
+| Condition | What it is |
+|---|---|
+| `none` | no steering |
+| `later` | **the self-steering AI**: self frame, later⊥, closed loop |
+| `later_open` | the same push at full gain every token, no listening |
+| `now` / `full` | self frame with now / ordinary J-lens directions, closed loop |
+| `random` | a random direction, same dose and gate |
+| `wrong` | another topic's frame |
+| `told` | the topic's name word alone as the frame |
+| `relay_off` | `later` with the 8 relay heads restored to their no-push outputs every token |
+| `rand_heads` | `later` with 8 layer-matched random heads restored |
+| `no_squirrel` | no interruption, no steering (the ceiling) |
+
+## Predictions (written Dec 9 2026, before any run on a real model)
+
+- **S1, the squirrel exists:** A wins in ≤ 40% of items with `none`, and ≥ 80% with `no_squirrel`. If this fails,
+  the task does not test returning, and S2–S6 mean little.
+- **S2, it comes back:** win rate `later` − `none` ≥ 0.30, and topic score `later` − `none` > 0 (95% CI).
+- **S3, it is the content:** `later` − `wrong` > 0 and `later` − `random` > 0 (95% CIs).
+- **S4, later steers the topic, now the word:** blurt `now` − `later` > 0 (95% CI) at each channel's calibrated
+  dose, with `later`'s win rate no more than 0.10 below `now`'s.
+- **S5, listening pays:** total push closed / open ≤ 0.6 (upper end of the 95% CI), and topic score closed − open
+  has its lower CI end above −0.5 nats.
+- **S6, the relay carries it:** restoring the relay heads removes ≥ 20% of `later`'s topic gain over `none`, and
+  `rand_heads` − `relay_off` > 0 (95% CI).
+- `told` vs `later`: reported, no prediction.
+
+Results go to `runs/results.txt` and `runs/report.html`. The report has every item's continuations side by side,
+each token shaded by how hard the steerer pushed. All predictions are kept in the results whether they hold or not.
+
+## What is known and what is new
+
+Activation steering itself is known: adding a concept vector to the residual stream to change what a model writes
+(e.g. ActAdd, Turner et al. 2023; inference-time intervention, Li et al. 2023). Feeding back a reading of the model
+to set a push is a control loop, also not new in itself. What this repo adds is the combination, built only from
+pieces measured in the earlier repos:
+
+- the frame is **read from the model's own J-space**, not chosen by us;
+- it steers with the **offset-resolved "later⊥" direction**, and tests that against "now";
+- the gain comes from a **clean-twin ear** (hear what was written, not the push);
+- the **relay heads** are checked as the carrier during free generation.
+
+This list comes from a few searches, not a literature review.
+
+## Files
+
+- `steer.py`: the experiment. Stages: baseline → frames → calibration → test → scoring → report. Finished stages
+  are skipped on a rerun.
+- `chat.py`: the live demo. It writes `runs/chat.html` with the gain and the frame's presence over time.
+- `ss/engine.py`: the loop (batched rows, clean twins, closed-loop gain, head restore).
+- `ss/lens.py`: offset-lens directions and the z-scored reader.
+- `ss/core.py`: setup shared by both scripts.
+- `ss/tasks.py`: topics, squirrel paragraphs, judge prompt.
+- `ss/measure.py`: topic score, perplexity, blurt, repetition.
+- `tests/test_engine.py`, all passing:
+  1. zero gain gives exactly the unsteered text;
+  2. rows in a batch don't leak into each other;
+  3. cached generation equals a full forward with the recorded pushes;
+  4. the ear equals an unpushed reading of the written text;
+  5. restoring heads below the steer layer is a no-op;
+  6. later⊥ is orthogonal to now.
+
+`python steer.py --smoke` and `python chat.py --smoke` run everything on a tiny random model (plumbing only).
