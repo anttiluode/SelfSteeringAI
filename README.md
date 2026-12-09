@@ -65,6 +65,47 @@ a direction between layers. In Qwen, mean cosine 14→9 goes 0.42 → 0.99, and 
 
 Results: `runs/results_v2.txt`, `runs/report_v2.html`. v1 below is kept as it ran.
 
+### v2 results (Qwen3-1.7B, Dec 9 2026, 56 test items)
+
+**What held:**
+- **R0, the map:** the rotation from layer-15 full to layer-9 later⊥, fitted on 6,000 other words, takes held-out
+  topic words from cos 0.27 to **0.90** (wrong planes 0.03).
+- **R1, the task:** with the new judge the squirrel works. A wins 0.20 with no steering and 1.00 with no squirrel.
+- **R3, no dictionary needed:** averaged over doses, the rotated frame beats the 12-word frame by +4.9 [+0.9, +8.6].
+- **R5, it comes back:** at dose 0.8, A wins **0.68** against 0.20 with no steering. It rescues 29 of the 45 items
+  where the model had drifted, and loses 2 of the 11 it had held.
+
+**The cost:** perplexity under the unsteered model goes 0.28 → 0.61 at that dose. Below 0.4 the effect is small.
+
+| dose | `rot_later` wins / ppl | `native9` | `words_later` | `rot_now` |
+|---|---|---|---|---|
+| 0.1 | 0.29 / 0.29 | 0.18 / 0.28 | 0.25 / 0.29 | 0.21 / 0.28 |
+| 0.2 | 0.25 / 0.30 | 0.25 / 0.32 | 0.27 / 0.31 | 0.21 / 0.29 |
+| 0.4 | 0.38 / 0.37 | 0.25 / 0.44 | 0.30 / 0.38 | 0.27 / 0.35 |
+| 0.8 | **0.68 / 0.61** | 0.48 / 0.82 | 0.38 / 0.63 | 0.39 / 0.54 |
+
+**The rotation earned its keep against plain steering at layer 9 (no prediction was written for this).** Reading at
+layer 15 and rotating down beats the same mean-state difference read at layer 9 by +4.8 [+1.8, +7.8] over doses. At
+0.8 the gap is +11.2 [+5.4, +17.1], and the rotated push wins more (0.68 vs 0.48) with a smaller perplexity cost
+(0.61 vs 0.82).
+
+**Later beats now for the topic (exploratory: R4 was written about blurt, not this):** +6.8 [+2.4, +11.1] over
+doses, and +14.5 [+6.6, +22.1] at 0.8.
+
+**What failed:**
+- **R2:** the rotation beats wrong planes (+9.9 [+3.1, +16.7]) but not direct injection (+2.9 [−3.6, +9.8]) at 0.4.
+  This fits MQC2: from a later layer down, unrotated injection already keeps most of the effect.
+- **R4:** blurt is near 0 everywhere (≤ 0.007). The model never spams frame words, so this measure tells nothing.
+- **R6:** restoring the relay heads at 0.4 removed 26% [−170%, 113%]. That interval is uninformative; the effect at
+  0.4 is too small to split.
+
+Greedy decoding is chaotic per item: any push, wrong planes included, can derail an item that was on topic. Read the
+averages and the rescue/loss counts, not single examples.
+
+**What it is, plainly:** a bench test of an actuator. Python sets the frame and the gain; nothing in the model
+chooses. The new parts that work are the read-at-15 / write-at-9-later⊥ rotation and the closed loop with a
+clean-twin ear.
+
 # v1 (`steer.py`)
 
 ## What it is
